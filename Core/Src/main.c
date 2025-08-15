@@ -43,9 +43,7 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-uint32_t Task1cnt = 0;
-uint32_t Task2cnt = 0;
-uint32_t Task3cnt = 0;
+
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -57,36 +55,20 @@ static void MX_GPIO_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-void Task1(void *pvParams){
-	while(1){
-		Task1cnt++;
-	}
-}
 
-void Task2(void *pvParams){
-	while(1){
-		Task2cnt++;
-	}
-}
-/*
 void Led1Toggle(){
 	HAL_GPIO_TogglePin(LED1_GPIO_Port, LED1_Pin);
 }
-*/
+
 void TaskGeneric(void *pvParams){
-	uint32_t *genericCount = (uint32_t*)pvParams;
-	//void (*genericFxn)(void) = (void*)pvParams;
+	void (*genericFxn)(void) = (void*)pvParams;
 	const TickType_t xDelay10Ms = pdMS_TO_TICKS(500);
 
-	if(genericCount == NULL){
+	if(genericFxn == NULL){
 		vTaskDelete(NULL);
 	}
-	/*if(genericFxn == NULL){
-		vTaskDelete(NULL);
-	}*/
 	while(1){
-		(*genericCount)++;
-		//genericFxn();
+		genericFxn();
 		vTaskDelay(xDelay10Ms);
 	}
 }
@@ -100,8 +82,7 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
-	TaskHandle_t TaskHandle1, TaskHandle2, TaskHandle3;
-	//TaskHandle_t TaskHandle4;
+	TaskHandle_t TaskHandle4;
 	BaseType_t 	xReturn;
   /* USER CODE END 1 */
 
@@ -125,26 +106,11 @@ int main(void)
   MX_GPIO_Init();
   /* USER CODE BEGIN 2 */
 
-  xReturn = xTaskCreate(TaskGeneric, "Task1", 128, (void*)(&Task1cnt), 1, &TaskHandle1);
-  if(xReturn != pdPASS){
-	  Error_Handler();
-  }
-
-  xReturn = xTaskCreate(TaskGeneric, "Task2", 128, (void*)(&Task2cnt), 1, &TaskHandle2);
-  if(xReturn != pdPASS){
-	  Error_Handler();
-  }
-
-  xReturn = xTaskCreate(TaskGeneric, "Task3", 128, (void*)(&Task3cnt), 1, &TaskHandle3);
-  if(xReturn != pdPASS){
-	  Error_Handler();
-  }
-  /*
-  xReturn = xTaskCreate(TaskGeneric, "Task4", 128, (void*)(&Led1Toggle), 2, &TaskHandle4);
+  xReturn = xTaskCreate(TaskGeneric, "Task4", 128, (void*)(&Led1Toggle), 1, &TaskHandle4);
   if(xReturn != pdPASS){
 	  	  Error_Handler();
   }
-  */
+
   /* USER CODE END 2 */
 
   /* Infinite loop */
