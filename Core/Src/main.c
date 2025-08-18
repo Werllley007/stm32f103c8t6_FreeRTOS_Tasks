@@ -23,6 +23,8 @@
 /* USER CODE BEGIN Includes */
 #include "FreeRTOS.h"
 #include "task.h"
+#include <string.h>
+#include <stdio.h>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -41,14 +43,17 @@
 /* USER CODE END PM */
 
 /* Private variables ---------------------------------------------------------*/
+UART_HandleTypeDef huart2;
 
 /* USER CODE BEGIN PV */
-
+TickType_t xTickHook = 0;
+UBaseType_t xWaterMark = 0;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
 void SystemClock_Config(void);
 static void MX_GPIO_Init(void);
+static void MX_USART2_UART_Init(void);
 /* USER CODE BEGIN PFP */
 
 /* USER CODE END PFP */
@@ -56,22 +61,69 @@ static void MX_GPIO_Init(void);
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
 
+void Led1ON(){
+	char msg[100];
+	sprintf(msg, "LED ON");
+	HAL_GPIO_WritePin(LED1_GPIO_Port, LED1_Pin, GPIO_PIN_SET);
+	HAL_UART_Transmit(&huart2, (uint8_t*)msg, strlen(msg), HAL_MAX_DELAY);
+	HAL_Delay(250);
+}
+
+void Led1OFF(){
+	char msg[100];
+	sprintf(msg, "LED OFF");
+	HAL_GPIO_WritePin(LED1_GPIO_Port, LED1_Pin, GPIO_PIN_RESET);
+	HAL_UART_Transmit(&huart2, (uint8_t*)msg, strlen(msg), HAL_MAX_DELAY);
+	HAL_Delay(250);
+}
+
 void Led1Toggle(){
 	HAL_GPIO_TogglePin(LED1_GPIO_Port, LED1_Pin);
+	HAL_Delay(250);
 }
 
-void TaskGeneric(void *pvParams){
-	void (*genericFxn)(void) = (void*)pvParams;
-	const TickType_t xDelay10Ms = pdMS_TO_TICKS(500);
+void _erase512(){
+	uint8_t _toErase[512];
 
-	if(genericFxn == NULL){
-		vTaskDelete(NULL);
-	}
+	memset(_toErase, 0, 512);
+}
+
+void TaskLED1(void *pvParams){
+	const TickType_t xDela500Ms = pdMS_TO_TICKS(500);
+
 	while(1){
-		genericFxn();
-		vTaskDelay(xDelay10Ms);
+		xWaterMark = uxTaskGetStackHighWaterMark(NULL);
+		Led1ON();
+		_erase512();
+		vTaskDelay(xDela500Ms);
 	}
+	vTaskDelete(NULL);
 }
+
+/*Hooks*/
+/*
+void vApplicationIdleHook(void){
+	Led1OFF();
+}
+
+void vApplicationTickHook(void){
+	xTickHook++;
+}
+
+void vApplicationMallocFailedHook(void){
+
+}
+
+void vApplicationDaemonTaskStartupHook(void){
+
+}
+*/
+
+void vApplicationStackOverflowHook( TaskHandle_t xTask, char *pcTaskName ){
+	Led1ON();
+	Error_Handler();
+}
+
 /* USER CODE END 0 */
 
 /**
@@ -82,8 +134,10 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
-	TaskHandle_t TaskHandle4;
+	TaskHandle_t TaskHandle1;
 	BaseType_t 	xReturn;
+
+	BaseType_t uxStackDepth = (128 + 304 - 184) / sizeof(BaseType_t);
   /* USER CODE END 1 */
 
   /* MCU Configuration--------------------------------------------------------*/
@@ -104,11 +158,12 @@ int main(void)
 
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
+  MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
 
-  xReturn = xTaskCreate(TaskGeneric, "Task4", 128, (void*)(&Led1Toggle), 1, &TaskHandle4);
+  xReturn = xTaskCreate(TaskLED1, "TaskLED1", uxStackDepth, NULL, 1, &TaskHandle1);
   if(xReturn != pdPASS){
-	  	  Error_Handler();
+	   Error_Handler();
   }
 
   /* USER CODE END 2 */
@@ -163,6 +218,39 @@ void SystemClock_Config(void)
   {
     Error_Handler();
   }
+}
+
+/**
+  * @brief USART2 Initialization Function
+  * @param None
+  * @retval None
+  */
+static void MX_USART2_UART_Init(void)
+{
+
+  /* USER CODE BEGIN USART2_Init 0 */
+
+  /* USER CODE END USART2_Init 0 */
+
+  /* USER CODE BEGIN USART2_Init 1 */
+
+  /* USER CODE END USART2_Init 1 */
+  huart2.Instance = USART2;
+  huart2.Init.BaudRate = 115200;
+  huart2.Init.WordLength = UART_WORDLENGTH_8B;
+  huart2.Init.StopBits = UART_STOPBITS_1;
+  huart2.Init.Parity = UART_PARITY_NONE;
+  huart2.Init.Mode = UART_MODE_TX_RX;
+  huart2.Init.HwFlowCtl = UART_HWCONTROL_NONE;
+  huart2.Init.OverSampling = UART_OVERSAMPLING_16;
+  if (HAL_UART_Init(&huart2) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  /* USER CODE BEGIN USART2_Init 2 */
+
+  /* USER CODE END USART2_Init 2 */
+
 }
 
 /**

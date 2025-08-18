@@ -94,8 +94,7 @@ extern uint32_t SystemCoreClock;
 #define configUSE_TIME_SLICING                     	1
 #define configUSE_PORT_OPTIMISED_TASK_SELECTION    	0
 #define configUSE_TICKLESS_IDLE                    	0
-#define configUSE_IDLE_HOOK							0
-#define configUSE_TICK_HOOK							0
+
 #define configCPU_CLOCK_HZ    						( ( unsigned long ) SystemCoreClock )
 //#define configSYSTICK_CLOCK_HZ					( configCPU_CLOCK_HZ / 8 ) /* vTaskDelay() fix */
 #define configTICK_RATE_HZ                         	100
@@ -112,8 +111,14 @@ extern uint32_t SystemCoreClock;
 #define configNUM_THREAD_LOCAL_STORAGE_POINTERS    	0
 #define configUSE_MINI_LIST_ITEM                   	1
 #define configUSE_MUTEXES							0
-#define configCHECK_FOR_STACK_OVERFLOW				0
 #define configCHECK_HANDLER_INSTALLATION			1
+
+/* Hook. */
+#define configUSE_IDLE_HOOK							0
+#define configUSE_TICK_HOOK							0
+#define configUSE_MALLOC_FAILED_HOOK				0
+#define configUSE_DAEMON_TASK_STATUP_HOOK			0
+#define configCHECK_FOR_STACK_OVERFLOW				2
 
 #define configSTACK_DEPTH_TYPE                     	size_t
 #define configMESSAGE_BUFFER_LENGTH_TYPE           	size_t
@@ -142,8 +147,8 @@ to exclude the API function. */
 #define INCLUDE_vTaskDelete                 		1
 #define INCLUDE_vTaskCleanUpResources       		0
 #define INCLUDE_vTaskSuspend                		1
-//#define INCLUDE_vTaskDelayUntil             		1
-#define INCLUDE_xTaskAbortDelay                  	1
+#define INCLUDE_vTaskDelayUntil             		1
+#define INCLUDE_xTaskAbortDelay                  	0
 #define INCLUDE_vTaskDelay                  		1
 #define INCLUDE_xTaskGetSchedulerState      		1
 #define INCLUDE_xTimerPendFunctionCall      		1
